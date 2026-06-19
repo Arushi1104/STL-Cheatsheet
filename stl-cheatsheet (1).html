@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ STL Cheatsheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: #0f0f12; color: #d4d4d8; line-height: 1.65; font-size: 14px; }
+
+  /* Layout */
+  .shell { display: flex; min-height: 100vh; }
+  nav { width: 220px; min-width: 220px; background: #111116; border-right: 1px solid #22222c; position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem 0; }
+  main { flex: 1; padding: 2rem 2.5rem; max-width: 960px; }
+
+  /* Nav */
+  .nav-title { font-size: 10px; letter-spacing: 0.12em; color: #52526a; text-transform: uppercase; padding: 0 1.25rem 0.5rem; margin-top: 1rem; font-weight: 600; }
+  .nav-title:first-child { margin-top: 0; }
+  nav a { display: block; font-size: 13px; color: #9090a8; padding: 5px 1.25rem; text-decoration: none; border-left: 2px solid transparent; transition: all 0.15s; }
+  nav a:hover, nav a.active { color: #c4a8ff; border-left-color: #c4a8ff; background: rgba(196,168,255,0.07); }
+
+  /* Section */
+  .section { margin-bottom: 3rem; }
+  h2 { font-size: 19px; font-weight: 600; color: #f4f0ff; margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid #22222c; letter-spacing: -0.02em; }
+  h3 { font-size: 11px; font-weight: 600; color: #b090f0; letter-spacing: 0.08em; text-transform: uppercase; margin: 1.5rem 0 0.75rem; }
+
+  /* Cards */
+  .card { background: #131318; border: 1px solid #22222c; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
+  .tag { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 600; letter-spacing: 0.04em; }
+  .tag-seq   { background: #1a2a3a; color: #7ab3e0; }
+  .tag-assoc { background: #1a2a1a; color: #7ec87e; }
+  .tag-adapt { background: #2a1a2a; color: #d4a0e8; }
+  .tag-iter  { background: #2a2510; color: #e8c97e; }
+  .tag-algo  { background: #2a1515; color: #e87e7e; }
+  .tag-sort  { background: #1a2020; color: #7ed4cc; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #18181f; color: #9090a8; font-weight: 600; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid #22222c; }
+  td { padding: 8px 12px; border-bottom: 1px solid #1a1a22; vertical-align: top; color: #c8c8d4; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(196,168,255,0.04); }
+
+  /* Code — monospace only for code elements */
+  code { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 12.5px; background: #1c1c24; border: 1px solid #2a2a38; border-radius: 4px; padding: 1px 6px; color: #d0b8ff; }
+  .codeblock { font-family: 'JetBrains Mono', 'Fira Code', monospace; background: #0c0c10; border: 1px solid #1e1e2c; border-radius: 8px; padding: 1rem 1.25rem; font-size: 12.5px; overflow-x: auto; margin: 0.75rem 0; white-space: pre; color: #ccccd8; line-height: 1.85; }
+  .kw { color: #c4a8ff; } /* keyword — brighter purple */
+  .ty { color: #7ec8f0; } /* type — sky blue */
+  .fn { color: #5dd8c8; } /* function — teal */
+  .cm { color: #585870; font-style: italic; } /* comment — more visible */
+  .nu { color: #f0d080; } /* number — warm yellow */
+  .st { color: #90d890; } /* string — green */
+  .op { color: #ff8080; } /* operator */
+
+  /* Complexity badges */
+  .cx { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+  .o1   { background: #0d2e1c; color: #4de890; border: 1px solid #1a4a2e; }
+  .olog { background: #0c2033; color: #60c0f0; border: 1px solid #1a3a54; }
+  .on   { background: #2c200c; color: #f0b060; border: 1px solid #4a3418; }
+  .onlog { background: #2a180c; color: #f08040; border: 1px solid #483020; }
+  .on2  { background: #2c0e0e; color: #f06060; border: 1px solid #481a1a; }
+
+  /* Sort info pill */
+  .sort-info { display: inline-flex; align-items: center; gap: 5px; background: #181828; border: 1px solid #2a2a44; border-radius: 6px; padding: 3px 9px; font-size: 12px; color: #88b8f0; margin: 3px 3px 3px 0; font-family: 'Inter', sans-serif; }
+
+  /* Comparison grid */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } .shell { flex-direction: column; } nav { width: 100%; height: auto; position: static; } }
+
+  /* Section header pill */
+  .s-pill { display: inline-block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #6868a0; background: #17171e; border: 1px solid #24243a; border-radius: 4px; padding: 2px 8px; margin-bottom: 0.5rem; font-weight: 600; }
+
+  /* Note box */
+  .note { background: #141420; border-left: 3px solid #9070e0; border-radius: 0 6px 6px 0; padding: 0.65rem 1rem; font-size: 13px; color: #b8b8cc; margin: 0.75rem 0; line-height: 1.6; }
+  .note strong { color: #c4a8ff; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2e2e40; border-radius: 3px; }
+
+  /* Print */
+  @media print { nav { display: none; } main { padding: 1rem; max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR NAV -->
+<nav id="nav">
+  <div class="nav-title">Containers</div>
+  <a href="#vector">vector</a>
+  <a href="#deque">deque</a>
+  <a href="#list">list / forward_list</a>
+  <a href="#string">string</a>
+  <div class="nav-title">Associative</div>
+  <a href="#set">set / multiset</a>
+  <a href="#map">map / multimap</a>
+  <a href="#unordered">unordered_set/map</a>
+  <div class="nav-title">Adaptors</div>
+  <a href="#stack">stack</a>
+  <a href="#queue">queue / deque</a>
+  <a href="#pq">priority_queue</a>
+  <div class="nav-title">Algorithms</div>
+  <a href="#sorting">Sorting details</a>
+  <a href="#searching">Binary search</a>
+  <a href="#transforms">Transform / modify</a>
+  <a href="#numeric">Numeric</a>
+  <div class="nav-title">Utilities</div>
+  <a href="#iterators">Iterators</a>
+  <a href="#pairs">pair / tuple</a>
+  <a href="#patterns">CP Patterns</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+<div style="margin-bottom:2rem;">
+  <div style="font-size:22px; font-weight:700; color:#f4f0ff; letter-spacing:-0.02em; font-family:'Inter',sans-serif;">C++ STL Cheatsheet</div>
+  <div style="font-size:13px; color:#7070a0; margin-top:5px; font-family:'Inter',sans-serif;">Placement prep — complexities, sort algorithms, common patterns</div>
+</div>
+
+<!-- ======= VECTOR ======= -->
+<div class="section" id="vector">
+  <div class="s-pill">sequential</div>
+  <h2>vector&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;vector&gt;</span>
+<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; v;
+<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; v(<span class="nu">n</span>, <span class="nu">0</span>);          <span class="cm">// n zeros</span>
+<span class="ty">vector</span>&lt;<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;&gt; g(<span class="nu">n</span>, <span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;(<span class="nu">m</span>));</div>
+    <table>
+      <tr><th>Operation</th><th>Syntax</th><th>Time</th><th>Notes</th></tr>
+      <tr><td>Push back</td><td><code>v.push_back(x)</code></td><td><span class="cx o1">O(1)*</span></td><td>amortized</td></tr>
+      <tr><td>Pop back</td><td><code>v.pop_back()</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+      <tr><td>Access</td><td><code>v[i]</code>, <code>v.at(i)</code></td><td><span class="cx o1">O(1)</span></td><td><code>at()</code> throws on OOB</td></tr>
+      <tr><td>Insert mid</td><td><code>v.insert(it, x)</code></td><td><span class="cx on">O(n)</span></td><td>shifts right</td></tr>
+      <tr><td>Erase mid</td><td><code>v.erase(it)</code></td><td><span class="cx on">O(n)</span></td><td>shifts left</td></tr>
+      <tr><td>Size</td><td><code>v.size()</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+      <tr><td>Resize</td><td><code>v.resize(n)</code></td><td><span class="cx on">O(n)</span></td><td></td></tr>
+      <tr><td>Reserve</td><td><code>v.reserve(n)</code></td><td><span class="cx on">O(n)</span></td><td>avoids reallocations</td></tr>
+      <tr><td>Clear</td><td><code>v.clear()</code></td><td><span class="cx on">O(n)</span></td><td>size→0, capacity kept</td></tr>
+      <tr><td>Front/Back</td><td><code>v.front()</code>, <code>v.back()</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+      <tr><td>Begin/End</td><td><code>v.begin()</code>, <code>v.end()</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+    </table>
+    <div class="note"><strong>emplace_back vs push_back:</strong> <code>emplace_back</code> constructs in-place (no copy), prefer it for objects. Same O(1) amortized.</div>
+  </div>
+</div>
+
+<!-- ======= DEQUE ======= -->
+<div class="section" id="deque">
+  <div class="s-pill">sequential</div>
+  <h2>deque&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;deque&gt;</span>
+<span class="ty">deque</span>&lt;<span class="ty">int</span>&gt; dq;
+dq.<span class="fn">push_front</span>(x); dq.<span class="fn">push_back</span>(x);
+dq.<span class="fn">pop_front</span>();  dq.<span class="fn">pop_back</span>();</div>
+    <table>
+      <tr><th>Operation</th><th>Time</th><th>vs vector</th></tr>
+      <tr><td>push_front / pop_front</td><td><span class="cx o1">O(1)</span></td><td>vector has no O(1) front ops</td></tr>
+      <tr><td>push_back / pop_back</td><td><span class="cx o1">O(1)*</span></td><td>same</td></tr>
+      <tr><td>Random access <code>[]</code></td><td><span class="cx o1">O(1)</span></td><td>same but slower in practice</td></tr>
+      <tr><td>Insert/erase mid</td><td><span class="cx on">O(n)</span></td><td>same</td></tr>
+    </table>
+    <div class="note"><strong>Backing:</strong> Chunked memory (not contiguous) — slightly slower cache than vector. Best for sliding window, BFS, monotonic deque.</div>
+  </div>
+</div>
+
+<!-- ======= LIST ======= -->
+<div class="section" id="list">
+  <div class="s-pill">sequential</div>
+  <h2>list&lt;T&gt; / forward_list&lt;T&gt;</h2>
+  <div class="card">
+    <table>
+      <tr><th>Operation</th><th>list (doubly linked)</th><th>forward_list (singly)</th></tr>
+      <tr><td>Insert at iterator</td><td><span class="cx o1">O(1)</span></td><td><span class="cx o1">O(1)</span> (insert_after)</td></tr>
+      <tr><td>Erase at iterator</td><td><span class="cx o1">O(1)</span></td><td><span class="cx o1">O(1)</span> (erase_after)</td></tr>
+      <tr><td>push_front / push_back</td><td><span class="cx o1">O(1)</span></td><td>push_front only O(1)</td></tr>
+      <tr><td>Random access</td><td>❌ not supported</td><td>❌ not supported</td></tr>
+      <tr><td>sort()</td><td><span class="cx onlog">O(n log n)</span> merge sort</td><td><span class="cx onlog">O(n log n)</span> merge sort</td></tr>
+      <tr><td>splice / merge</td><td><span class="cx o1">O(1)</span></td><td><span class="cx o1">O(1)</span></td></tr>
+    </table>
+    <div class="note"><strong>Almost never used in CP.</strong> Prefer vector for everything; list only when you genuinely need O(1) mid-insert at a known iterator.</div>
+  </div>
+</div>
+
+<!-- ======= STRING ======= -->
+<div class="section" id="string">
+  <div class="s-pill">sequential</div>
+  <h2>string</h2>
+  <div class="card">
+    <div class="codeblock"><span class="ty">string</span> s = <span class="st">"hello"</span>;
+s.<span class="fn">substr</span>(<span class="nu">1</span>, <span class="nu">3</span>);       <span class="cm">// "ell"  — substr(pos, len)</span>
+s.<span class="fn">find</span>(<span class="st">"ll"</span>);        <span class="cm">// returns index or string::npos</span>
+s.<span class="fn">replace</span>(<span class="nu">1</span>,<span class="nu">2</span>,<span class="st">"xy"</span>);  <span class="cm">// "hxyo"</span>
+<span class="fn">stoi</span>(s); <span class="fn">stoll</span>(s); <span class="fn">to_string</span>(n);
+<span class="fn">sort</span>(s.<span class="fn">begin</span>(), s.<span class="fn">end</span>());</div>
+    <table>
+      <tr><th>Op</th><th>Time</th><th>Notes</th></tr>
+      <tr><td><code>s[i]</code>, <code>s.at(i)</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+      <tr><td><code>s + t</code>, <code>s += t</code></td><td><span class="cx on">O(n)</span></td><td>use <code>+=</code> to avoid temp copy</td></tr>
+      <tr><td><code>s.substr(p,l)</code></td><td><span class="cx on">O(l)</span></td><td></td></tr>
+      <tr><td><code>s.find(t)</code></td><td><span class="cx on2">O(n·m)</span></td><td>use KMP for O(n+m)</td></tr>
+      <tr><td><code>s.size()</code></td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======= SET ======= -->
+<div class="section" id="set">
+  <div class="s-pill">associative · red-black tree</div>
+  <h2>set&lt;T&gt; / multiset&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;set&gt;</span>
+<span class="ty">set</span>&lt;<span class="ty">int</span>&gt; s;
+s.<span class="fn">insert</span>(x);
+s.<span class="fn">erase</span>(x);            <span class="cm">// removes ALL x from multiset!</span>
+s.<span class="fn">erase</span>(s.<span class="fn">find</span>(x));   <span class="cm">// removes ONE x from multiset</span>
+s.<span class="fn">count</span>(x);           <span class="cm">// 0 or 1 (set), 0..n (multiset)</span>
+s.<span class="fn">lower_bound</span>(x);     <span class="cm">// first >= x</span>
+s.<span class="fn">upper_bound</span>(x);     <span class="cm">// first > x</span></div>
+    <div class="sort-info">⊕ Internally sorted (ascending by default)</div>
+    <div class="sort-info">⊕ Backed by Red-Black Tree</div>
+    <table>
+      <tr><th>Operation</th><th>Time</th><th>Notes</th></tr>
+      <tr><td>insert / erase / find</td><td><span class="cx olog">O(log n)</span></td><td>guaranteed balanced BST</td></tr>
+      <tr><td>lower_bound / upper_bound</td><td><span class="cx olog">O(log n)</span></td><td>use these, not std::lower_bound</td></tr>
+      <tr><td>Iteration</td><td><span class="cx on">O(n)</span></td><td>in sorted order</td></tr>
+      <tr><td>begin() / rbegin()</td><td><span class="cx o1">O(1)</span></td><td>min / max element</td></tr>
+    </table>
+    <div class="note"><strong>Custom comparator:</strong> <code>set&lt;int, greater&lt;int&gt;&gt; s;</code> gives descending order. Use <code>set&lt;T, Cmp&gt;</code> with a struct for complex types.</div>
+  </div>
+</div>
+
+<!-- ======= MAP ======= -->
+<div class="section" id="map">
+  <div class="s-pill">associative · red-black tree</div>
+  <h2>map&lt;K,V&gt; / multimap&lt;K,V&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;map&gt;</span>
+<span class="ty">map</span>&lt;<span class="ty">string</span>, <span class="ty">int</span>&gt; freq;
+freq[<span class="st">"a"</span>]++;            <span class="cm">// default-inserts 0 if missing</span>
+freq.<span class="fn">count</span>(<span class="st">"a"</span>);       <span class="cm">// 0 or 1</span>
+freq.<span class="fn">find</span>(<span class="st">"a"</span>);        <span class="cm">// returns iterator</span>
+<span class="kw">for</span> (<span class="kw">auto</span>&amp; [k,v] : freq) <span class="cm">// sorted by key</span></div>
+    <div class="sort-info">⊕ Keys sorted in ascending order</div>
+    <table>
+      <tr><th>Operation</th><th>Time</th><th>Notes</th></tr>
+      <tr><td><code>m[key]</code></td><td><span class="cx olog">O(log n)</span></td><td>inserts key if missing (dangerous!)</td></tr>
+      <tr><td><code>m.at(key)</code></td><td><span class="cx olog">O(log n)</span></td><td>throws if missing — use to check existence</td></tr>
+      <tr><td>insert / erase / find</td><td><span class="cx olog">O(log n)</span></td><td></td></tr>
+      <tr><td>lower_bound / upper_bound</td><td><span class="cx olog">O(log n)</span></td><td>range queries by key</td></tr>
+      <tr><td>Iterate</td><td><span class="cx on">O(n)</span></td><td>in key-sorted order</td></tr>
+    </table>
+    <div class="note"><strong>multimap:</strong> allows duplicate keys. No <code>[]</code> operator. Use <code>equal_range(key)</code> to get all values for a key.</div>
+  </div>
+</div>
+
+<!-- ======= UNORDERED ======= -->
+<div class="section" id="unordered">
+  <div class="s-pill">associative · hash table</div>
+  <h2>unordered_set / unordered_map</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;unordered_set&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;unordered_map&gt;</span>
+<span class="ty">unordered_map</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt; mp;
+mp.<span class="fn">reserve</span>(<span class="nu">1024</span>);        <span class="cm">// avoids rehashing</span>
+mp.<span class="fn">max_load_factor</span>(<span class="nu">0.25</span>);<span class="cm">// reduces collisions</span></div>
+    <table>
+      <tr><th>Operation</th><th>Average</th><th>Worst case</th><th>Notes</th></tr>
+      <tr><td>insert / erase / find</td><td><span class="cx o1">O(1)</span></td><td><span class="cx on">O(n)</span></td><td>worst case on hash collision</td></tr>
+      <tr><td>count / contains</td><td><span class="cx o1">O(1)</span></td><td><span class="cx on">O(n)</span></td><td></td></tr>
+      <tr><td>Iteration</td><td><span class="cx on">O(n)</span></td><td><span class="cx on">O(n)</span></td><td>no order guarantee</td></tr>
+    </table>
+    <div class="note"><strong>Hack-safe in contests:</strong> adversarial tests can force O(n) via hash collisions. Use a custom hash or <code>map</code> if TLE is a concern.<br><br><strong>Custom hash:</strong></div>
+    <div class="codeblock"><span class="kw">struct</span> <span class="ty">custom_hash</span> {
+  <span class="ty">size_t</span> <span class="kw">operator</span>()(<span class="ty">int</span> x) <span class="kw">const</span> {
+    x = ((x >> <span class="nu">16</span>) ^ x) * <span class="nu">0x45d9f3b</span>;
+    x = ((x >> <span class="nu">16</span>) ^ x) * <span class="nu">0x45d9f3b</span>;
+    <span class="kw">return</span> (x >> <span class="nu">16</span>) ^ x;
+  }
+};
+<span class="ty">unordered_map</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>,<span class="ty">custom_hash</span>&gt; mp;</div>
+  </div>
+</div>
+
+<!-- ======= STACK ======= -->
+<div class="section" id="stack">
+  <div class="s-pill">adaptor</div>
+  <h2>stack&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;stack&gt;</span>
+<span class="ty">stack</span>&lt;<span class="ty">int</span>&gt; st;           <span class="cm">// backed by deque by default</span>
+<span class="ty">stack</span>&lt;<span class="ty">int</span>,<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;&gt; st; <span class="cm">// backed by vector (faster)</span>
+st.<span class="fn">push</span>(x);  st.<span class="fn">pop</span>();
+st.<span class="fn">top</span>();    st.<span class="fn">empty</span>();  st.<span class="fn">size</span>();</div>
+    <table>
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>push / pop / top</td><td><span class="cx o1">O(1)</span></td></tr>
+    </table>
+    <div class="note"><strong>Monotonic stack pattern (NGE):</strong></div>
+    <div class="codeblock"><span class="cm">// Pop while stack top violates the monotonic property</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++) {
+  <span class="kw">while</span> (!st.<span class="fn">empty</span>() &amp;&amp; st.<span class="fn">top</span>() &lt;= a[i])
+    st.<span class="fn">pop</span>();               <span class="cm">// next greater found</span>
+  nge[i] = st.<span class="fn">empty</span>() ? <span class="op">-1</span> : st.<span class="fn">top</span>();
+  st.<span class="fn">push</span>(a[i]);
+}</div>
+  </div>
+</div>
+
+<!-- ======= QUEUE ======= -->
+<div class="section" id="queue">
+  <div class="s-pill">adaptor</div>
+  <h2>queue&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;queue&gt;</span>
+<span class="ty">queue</span>&lt;<span class="ty">int</span>&gt; q;          <span class="cm">// backed by deque</span>
+q.<span class="fn">push</span>(x);  q.<span class="fn">pop</span>();   <span class="cm">// pop removes front</span>
+q.<span class="fn">front</span>();  q.<span class="fn">back</span>();
+q.<span class="fn">empty</span>();  q.<span class="fn">size</span>();</div>
+    <table>
+      <tr><th>Op</th><th>Time</th></tr>
+      <tr><td>push (enqueue) / pop (dequeue) / front / back</td><td><span class="cx o1">O(1)</span></td></tr>
+    </table>
+    <div class="note">Use for BFS. <strong>Monotonic deque</strong> → use <code>deque&lt;int&gt;</code> directly (sliding window max/min).</div>
+  </div>
+</div>
+
+<!-- ======= PRIORITY QUEUE ======= -->
+<div class="section" id="pq">
+  <div class="s-pill">adaptor · binary heap</div>
+  <h2>priority_queue&lt;T&gt;</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;queue&gt;</span>
+<span class="cm">// Max-heap (default)</span>
+<span class="ty">priority_queue</span>&lt;<span class="ty">int</span>&gt; pq;
+
+<span class="cm">// Min-heap (two ways)</span>
+<span class="ty">priority_queue</span>&lt;<span class="ty">int</span>, <span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;, <span class="ty">greater</span>&lt;<span class="ty">int</span>&gt;&gt; minpq;
+<span class="cm">// or: push negatives into max-heap</span>
+
+<span class="cm">// Custom comparator</span>
+<span class="kw">auto</span> cmp = [](<span class="ty">pair</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt; a, <span class="ty">pair</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt; b){
+  <span class="kw">return</span> a.first &gt; b.first; <span class="cm">// min-heap by first</span>
+};
+<span class="ty">priority_queue</span>&lt;<span class="ty">pair</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt;,<span class="ty">vector</span>&lt;<span class="ty">pair</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt;&gt;,<span class="kw">decltype</span>(cmp)&gt; pq(cmp);
+
+pq.<span class="fn">push</span>(x);  pq.<span class="fn">pop</span>();   pq.<span class="fn">top</span>();</div>
+    <div class="sort-info">⊕ Binary max-heap internally</div>
+    <div class="sort-info">⊕ top() is max element (or min for min-heap)</div>
+    <table>
+      <tr><th>Op</th><th>Time</th><th>Notes</th></tr>
+      <tr><td>push (heapify up)</td><td><span class="cx olog">O(log n)</span></td><td></td></tr>
+      <tr><td>pop (heapify down)</td><td><span class="cx olog">O(log n)</span></td><td></td></tr>
+      <tr><td>top</td><td><span class="cx o1">O(1)</span></td><td></td></tr>
+      <tr><td>Build from vector (make_heap)</td><td><span class="cx on">O(n)</span></td><td>Floyd's algorithm</td></tr>
+    </table>
+    <div class="note"><strong>No decrease-key!</strong> Workaround: lazy deletion — push updated pair, skip stale entries via a <code>visited[]</code> or dist check (used in Dijkstra).</div>
+  </div>
+</div>
+
+<!-- ======= SORTING ======= -->
+<div class="section" id="sorting">
+  <div class="s-pill">algorithms · &lt;algorithm&gt;</div>
+  <h2>Sorting — What algorithm does STL use?</h2>
+  <div class="card">
+    <h3>std::sort</h3>
+    <div class="sort-info">⊕ Introsort = Quicksort + Heapsort + Insertion sort</div>
+    <table>
+      <tr><th>Phase</th><th>Algorithm</th><th>When triggered</th></tr>
+      <tr><td>Main</td><td>Quicksort (median-of-3 pivot)</td><td>depth &lt; 2·log₂(n)</td></tr>
+      <tr><td>Fallback</td><td>Heapsort</td><td>recursion depth exceeded → O(n log n) worst case guarantee</td></tr>
+      <tr><td>Base case</td><td>Insertion sort</td><td>partition ≤ 16 elements → O(n²) but tiny constant</td></tr>
+    </table>
+    <div style="margin-top:0.75rem">
+      <span class="cx onlog" style="font-size:12px;">O(n log n) average &amp; worst</span>
+      &nbsp;<span style="font-size:12px; color:#8080a8;">| Not stable | In-place</span>
+    </div>
+
+    <h3>std::stable_sort</h3>
+    <div class="sort-info">⊕ Merge sort (timsort-like)</div>
+    <table>
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>Time</td><td><span class="cx onlog">O(n log n)</span> guaranteed</td></tr>
+      <tr><td>Space</td><td>O(n) extra (if memory available), else O(n log² n)</td></tr>
+      <tr><td>Stability</td><td>✅ stable — equal elements keep original order</td></tr>
+    </table>
+
+    <h3>std::partial_sort</h3>
+    <div class="sort-info">⊕ Heap select (heap of k elements)</div>
+    <div class="codeblock"><span class="fn">partial_sort</span>(v.<span class="fn">begin</span>(), v.<span class="fn">begin</span>()+k, v.<span class="fn">end</span>()); <span class="cm">// top k sorted</span></div>
+    <span class="cx on">O(n log k)</span>
+
+    <h3>std::nth_element</h3>
+    <div class="sort-info">⊕ Introselect (quickselect + median-of-medians)</div>
+    <div class="codeblock"><span class="fn">nth_element</span>(v.<span class="fn">begin</span>(), v.<span class="fn">begin</span>()+k, v.<span class="fn">end</span>()); <span class="cm">// kth element in place</span></div>
+    <span class="cx on">O(n) average</span>&nbsp;&nbsp;<span style="font-size:12px;color:#8080a8;">Not sorted beyond guarantee.</span>
+
+    <h3>std::sort_heap / make_heap / push_heap / pop_heap</h3>
+    <div class="codeblock"><span class="fn">make_heap</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());    <span class="cm">// O(n), max-heap</span>
+<span class="fn">push_heap</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());    <span class="cm">// O(log n), after push_back</span>
+<span class="fn">pop_heap</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());     <span class="cm">// O(log n), moves max to end</span>
+<span class="fn">sort_heap</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());    <span class="cm">// O(n log n), ascending</span></div>
+
+    <h3>Sorting with custom comparator</h3>
+    <div class="codeblock"><span class="cm">// Lambda comparator</span>
+<span class="fn">sort</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), [](<span class="ty">int</span> a, <span class="ty">int</span> b){
+  <span class="kw">return</span> a &gt; b;  <span class="cm">// descending</span>
+});
+
+<span class="cm">// Sort pairs by second, then first</span>
+<span class="fn">sort</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), [](<span class="kw">auto</span>&amp; a, <span class="kw">auto</span>&amp; b){
+  <span class="kw">if</span> (a.second != b.second) <span class="kw">return</span> a.second &lt; b.second;
+  <span class="kw">return</span> a.first &lt; b.first;
+});</div>
+
+    <h3>Counting sort / Radix sort (manual)</h3>
+    <div class="sort-info">⊕ Not in STL — implement manually when needed</div>
+    <table>
+      <tr><th>Algorithm</th><th>Time</th><th>When to use</th></tr>
+      <tr><td>Counting sort</td><td>O(n + k)</td><td>integers in small range [0,k]</td></tr>
+      <tr><td>Radix sort</td><td>O(d·(n+k))</td><td>fixed-width integers, stable</td></tr>
+      <tr><td>Bucket sort</td><td>O(n) avg</td><td>uniform distribution, floats</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======= BINARY SEARCH ======= -->
+<div class="section" id="searching">
+  <div class="s-pill">algorithms</div>
+  <h2>Binary search algorithms</h2>
+  <div class="card">
+    <div class="note"><strong>Precondition:</strong> Array must be sorted (or partitioned by predicate).</div>
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;algorithm&gt;</span>
+
+<span class="cm">// lower_bound: first position where val can be inserted (first >= val)</span>
+<span class="kw">auto</span> it = <span class="fn">lower_bound</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);
+<span class="ty">int</span> idx = it - v.<span class="fn">begin</span>();
+
+<span class="cm">// upper_bound: first position AFTER val (first > val)</span>
+<span class="kw">auto</span> it = <span class="fn">upper_bound</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);
+
+<span class="cm">// count occurrences of val in sorted array</span>
+<span class="ty">int</span> cnt = <span class="fn">upper_bound</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>(),val)
+        - <span class="fn">lower_bound</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>(),val);
+
+<span class="cm">// binary_search: returns bool</span>
+<span class="fn">binary_search</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);</div>
+    <table>
+      <tr><th>Function</th><th>Returns</th><th>Time</th></tr>
+      <tr><td><code>lower_bound(b,e,v)</code></td><td>iterator to first ≥ v</td><td><span class="cx olog">O(log n)</span></td></tr>
+      <tr><td><code>upper_bound(b,e,v)</code></td><td>iterator to first &gt; v</td><td><span class="cx olog">O(log n)</span></td></tr>
+      <tr><td><code>binary_search(b,e,v)</code></td><td>bool (found?)</td><td><span class="cx olog">O(log n)</span></td></tr>
+      <tr><td><code>equal_range(b,e,v)</code></td><td>pair of (lower, upper)</td><td><span class="cx olog">O(log n)</span></td></tr>
+    </table>
+    <div class="note"><strong>lb trick on set/map:</strong> Use <code>s.lower_bound(x)</code> (member function), NOT <code>std::lower_bound(s.begin(),s.end(),x)</code> — the latter is O(n) on trees, member function is O(log n).</div>
+  </div>
+</div>
+
+<!-- ======= TRANSFORMS ======= -->
+<div class="section" id="transforms">
+  <div class="s-pill">algorithms</div>
+  <h2>Transform / modify / query</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;algorithm&gt;</span>
+
+<span class="cm">// Reverse, rotate</span>
+<span class="fn">reverse</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());       <span class="cm">// O(n)</span>
+<span class="fn">rotate</span>(v.<span class="fn">begin</span>(), v.<span class="fn">begin</span>()+k, v.<span class="fn">end</span>()); <span class="cm">// O(n)</span>
+
+<span class="cm">// Min/max</span>
+<span class="fn">min_element</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());   <span class="cm">// returns iterator — O(n)</span>
+<span class="fn">max_element</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());
+<span class="fn">minmax_element</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>()); <span class="cm">// pair of iterators</span>
+
+<span class="cm">// Count / find</span>
+<span class="fn">count</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);     <span class="cm">// O(n)</span>
+<span class="fn">count_if</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), pred);
+<span class="fn">find</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);      <span class="cm">// O(n)</span>
+<span class="fn">find_if</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), pred);
+
+<span class="cm">// Fill / replace</span>
+<span class="fn">fill</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val);      <span class="cm">// O(n)</span>
+<span class="fn">replace</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), old, n); <span class="cm">// O(n)</span>
+
+<span class="cm">// Remove (erase-remove idiom!)</span>
+v.<span class="fn">erase</span>(<span class="fn">remove</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), val), v.<span class="fn">end</span>());
+v.<span class="fn">erase</span>(<span class="fn">unique</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>()), v.<span class="fn">end</span>()); <span class="cm">// after sort</span>
+
+<span class="cm">// Copy / transform</span>
+<span class="fn">copy</span>(src.<span class="fn">begin</span>(), src.<span class="fn">end</span>(), dst.<span class="fn">begin</span>()); <span class="cm">// O(n)</span>
+<span class="fn">transform</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>(),v.<span class="fn">begin</span>(),[](int x){<span class="kw">return</span> x*<span class="nu">2</span>;});
+
+<span class="cm">// Permutations</span>
+<span class="fn">next_permutation</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>()); <span class="cm">// returns bool, O(n)</span>
+<span class="fn">prev_permutation</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>());</div>
+  </div>
+</div>
+
+<!-- ======= NUMERIC ======= -->
+<div class="section" id="numeric">
+  <div class="s-pill">algorithms · &lt;numeric&gt;</div>
+  <h2>Numeric algorithms</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;numeric&gt;</span>
+
+<span class="fn">accumulate</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), <span class="nu">0</span>);           <span class="cm">// sum — O(n)</span>
+<span class="fn">accumulate</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), <span class="nu">1</span>LL, multiplies&lt;<span class="ty">long long</span>&gt;());
+
+<span class="fn">partial_sum</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), out.<span class="fn">begin</span>());  <span class="cm">// prefix sums — O(n)</span>
+
+<span class="fn">iota</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), <span class="nu">0</span>);                   <span class="cm">// v = {0,1,2,...} — O(n)</span>
+
+<span class="fn">gcd</span>(a, b);  <span class="fn">lcm</span>(a, b);                         <span class="cm">// C++17, O(log min)</span>
+
+<span class="cm">// inner product (dot product / custom)</span>
+<span class="fn">inner_product</span>(a.<span class="fn">begin</span>(),a.<span class="fn">end</span>(),b.<span class="fn">begin</span>(),<span class="nu">0</span>);  <span class="cm">// O(n)</span>
+
+<span class="cm">// adjacent difference (delta array)</span>
+<span class="fn">adjacent_difference</span>(v.<span class="fn">begin</span>(), v.<span class="fn">end</span>(), out.<span class="fn">begin</span>());</div>
+  </div>
+</div>
+
+<!-- ======= ITERATORS ======= -->
+<div class="section" id="iterators">
+  <div class="s-pill">utility</div>
+  <h2>Iterators &amp; iteration</h2>
+  <div class="card">
+    <table>
+      <tr><th>Type</th><th>Supports</th><th>Example containers</th></tr>
+      <tr><td>Random access</td><td><code>+n, -n, []</code></td><td>vector, deque, array, string</td></tr>
+      <tr><td>Bidirectional</td><td><code>++, --</code></td><td>list, set, map</td></tr>
+      <tr><td>Forward</td><td><code>++</code> only</td><td>forward_list, unordered_*</td></tr>
+      <tr><td>Output</td><td>write only</td><td>ostream_iterator</td></tr>
+    </table>
+    <div class="codeblock"><span class="cm">// Useful iterator utilities</span>
+<span class="fn">advance</span>(it, k);          <span class="cm">// moves it by k (O(k) for non-random)</span>
+<span class="fn">distance</span>(it1, it2);      <span class="cm">// elements between (O(n) for non-random)</span>
+<span class="fn">next</span>(it, k);  <span class="fn">prev</span>(it, k); <span class="cm">// returns new iterator</span>
+
+<span class="cm">// Reverse iterator</span>
+<span class="kw">for</span> (<span class="kw">auto</span> it = v.<span class="fn">rbegin</span>(); it != v.<span class="fn">rend</span>(); ++it) ...
+
+<span class="cm">// Back inserter (for copy/transform into empty vector)</span>
+<span class="fn">copy</span>(src.<span class="fn">begin</span>(), src.<span class="fn">end</span>(), <span class="fn">back_inserter</span>(dst));</div>
+  </div>
+</div>
+
+<!-- ======= PAIRS ======= -->
+<div class="section" id="pairs">
+  <div class="s-pill">utility</div>
+  <h2>pair / tuple / bitset</h2>
+  <div class="card">
+    <div class="codeblock"><span class="kw">#include</span> <span class="st">&lt;utility&gt;</span>   <span class="cm">// pair</span>
+<span class="kw">#include</span> <span class="st">&lt;tuple&gt;</span>     <span class="cm">// tuple</span>
+
+<span class="ty">pair</span>&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt; p = {<span class="nu">1</span>, <span class="nu">2</span>};
+p.first;  p.second;
+<span class="fn">make_pair</span>(<span class="nu">1</span>, <span class="nu">2</span>);         <span class="cm">// or just {1,2} in C++17</span>
+
+<span class="ty">tuple</span>&lt;<span class="ty">int</span>,<span class="ty">string</span>,<span class="ty">double</span>&gt; t = {<span class="nu">1</span>, <span class="st">"a"</span>, <span class="nu">3.14</span>};
+<span class="fn">get</span>&lt;<span class="nu">0</span>&gt;(t);  <span class="fn">get</span>&lt;<span class="nu">1</span>&gt;(t);     <span class="cm">// access by index</span>
+<span class="kw">auto</span> [a, b, c] = t;        <span class="cm">// structured binding (C++17)</span>
+
+<span class="cm">// pair comparison: lexicographic (first, then second)</span>
+<span class="cm">// {1,5} < {2,3} — useful for sorting</span>
+
+<span class="kw">#include</span> <span class="st">&lt;bitset&gt;</span>
+<span class="ty">bitset</span>&lt;<span class="nu">32</span>&gt; bs(<span class="st">"1101"</span>);
+bs.<span class="fn">count</span>();   <span class="cm">// popcount</span>
+bs.<span class="fn">any</span>();     <span class="cm">// any bit set</span>
+bs.<span class="fn">none</span>();    <span class="cm">// no bit set</span>
+bs[i]; bs.<span class="fn">set</span>(i); bs.<span class="fn">reset</span>(i); bs.<span class="fn">flip</span>(i);</div>
+  </div>
+</div>
+
+<!-- ======= CP PATTERNS ======= -->
+<div class="section" id="patterns">
+  <div class="s-pill">patterns</div>
+  <h2>CP / Interview quick-reference patterns</h2>
+  <div class="card">
+    <h3>Container selection cheatsheet</h3>
+    <table>
+      <tr><th>Need</th><th>Use</th><th>Why</th></tr>
+      <tr><td>Fast O(1) access, ordered</td><td><code>vector</code></td><td>contiguous, cache-friendly</td></tr>
+      <tr><td>O(1) front+back insert</td><td><code>deque</code></td><td>chunked double-ended</td></tr>
+      <tr><td>Sorted unique elements</td><td><code>set</code></td><td>BST, O(log n) ops</td></tr>
+      <tr><td>Sorted with duplicates</td><td><code>multiset</code></td><td>same, allows dupes</td></tr>
+      <tr><td>Sorted key-value</td><td><code>map</code></td><td>BST, log n lookups</td></tr>
+      <tr><td>Fast lookup, no order needed</td><td><code>unordered_map/set</code></td><td>O(1) avg hash</td></tr>
+      <tr><td>LIFO, DFS</td><td><code>stack</code> (or vector)</td><td>vector is faster in practice</td></tr>
+      <tr><td>FIFO, BFS</td><td><code>queue</code></td><td>O(1) front/back</td></tr>
+      <tr><td>k-th smallest/largest</td><td><code>priority_queue</code></td><td>heap, O(log n) push/pop</td></tr>
+      <tr><td>Sliding window max/min</td><td><code>deque&lt;int&gt;</code> (monotonic)</td><td>O(n) total</td></tr>
+      <tr><td>Range min/max queries</td><td>Segment tree / sparse table</td><td>O(log n) / O(1)</td></tr>
+      <tr><td>Frequency count</td><td><code>unordered_map</code> or array</td><td>O(1) vs O(log n)</td></tr>
+    </table>
+
+    <h3>Common gotchas</h3>
+    <div class="codeblock"><span class="cm">// 1. map[] inserts default — use find() or count() to check existence</span>
+<span class="kw">if</span> (mp.<span class="fn">count</span>(k)) { ... }   <span class="cm">// safe check</span>
+
+<span class="cm">// 2. multiset: erase(val) removes ALL — use erase(find(val))</span>
+ms.<span class="fn">erase</span>(ms.<span class="fn">find</span>(val));
+
+<span class="cm">// 3. Erase-remove idiom for vectors</span>
+v.<span class="fn">erase</span>(<span class="fn">remove_if</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>(),[](int x){<span class="kw">return</span> x%<span class="nu">2</span>==<span class="nu">0</span>;}),v.<span class="fn">end</span>());
+
+<span class="cm">// 4. size() returns unsigned — (int)v.size() or use ssize(v)</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = (<span class="ty">int</span>)v.<span class="fn">size</span>()-<span class="nu">1</span>; i &gt;= <span class="nu">0</span>; i--) ...
+
+<span class="cm">// 5. Priority queue pair: sorts by first by default</span>
+<span class="cm">   {dist, node} → min-heap gives min dist (Dijkstra pattern)</span>
+
+<span class="cm">// 6. next_permutation needs sorted input for all permutations</span>
+<span class="fn">sort</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>());
+<span class="kw">do</span> { process(v); } <span class="kw">while</span>(<span class="fn">next_permutation</span>(v.<span class="fn">begin</span>(),v.<span class="fn">end</span>()));</div>
+
+    <h3>Big-O quick reference</h3>
+    <table>
+      <tr><th>Container</th><th>Search</th><th>Insert</th><th>Delete</th><th>Access</th></tr>
+      <tr><td>vector</td><td><span class="cx on">O(n)</span></td><td><span class="cx o1">O(1)*</span> end</td><td><span class="cx on">O(n)</span></td><td><span class="cx o1">O(1)</span></td></tr>
+      <tr><td>deque</td><td><span class="cx on">O(n)</span></td><td><span class="cx o1">O(1)*</span> ends</td><td><span class="cx on">O(n)</span></td><td><span class="cx o1">O(1)</span></td></tr>
+      <tr><td>list</td><td><span class="cx on">O(n)</span></td><td><span class="cx o1">O(1)</span> at it</td><td><span class="cx o1">O(1)</span> at it</td><td>❌</td></tr>
+      <tr><td>set / map</td><td><span class="cx olog">O(log n)</span></td><td><span class="cx olog">O(log n)</span></td><td><span class="cx olog">O(log n)</span></td><td>❌</td></tr>
+      <tr><td>unordered_*</td><td><span class="cx o1">O(1)*</span></td><td><span class="cx o1">O(1)*</span></td><td><span class="cx o1">O(1)*</span></td><td>❌</td></tr>
+      <tr><td>priority_queue</td><td>top O(1)</td><td><span class="cx olog">O(log n)</span></td><td><span class="cx olog">O(log n)</span></td><td>top only</td></tr>
+      <tr><td>stack / queue</td><td>❌</td><td><span class="cx o1">O(1)</span></td><td><span class="cx o1">O(1)</span></td><td>top/front only</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:12px;color:#6868a0;font-family:'Inter',sans-serif;">* amortized or average</div>
+  </div>
+</div>
+
+<div style="height:3rem;"></div>
+</main>
+</div>
+
+<script>
+const sections = document.querySelectorAll('.section');
+const links = document.querySelectorAll('nav a');
+
+function setActive() {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  links.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+
+window.addEventListener('scroll', setActive, { passive: true });
+setActive();
+
+links.forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
